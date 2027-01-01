@@ -13,7 +13,8 @@
 		"*.tsx",
 		"*.css",
 		"plugin.json",
-		"CHANGELOG.md"
+		"CHANGELOG.md",
+		"docs"
 	],
 	"exports": {
 		"./contract": "./contract.ts",
