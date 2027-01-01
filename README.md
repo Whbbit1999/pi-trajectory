@@ -3,6 +3,8 @@
 A trajectory view of a session's runs, modelled on DeepSeek Harness's Trajectory page: a timeline overview over a
 turn-aware ledger of system prompts, user inputs, model requests, tool calls and subcalls, with a record inspector.
 
+![Trajectory pane in Pi Roam](docs/hero.png)
+
 ## Install
 
 From GitHub (the repository is private, so the machine needs access to it):
