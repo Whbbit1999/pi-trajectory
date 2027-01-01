@@ -7,13 +7,14 @@ turn-aware ledger of system prompts, user inputs, model requests, tool calls and
 
 ## Install
 
-From GitHub (the repository is private, so the machine needs access to it):
+Requires Pi Roam 1.12 or later. From GitHub:
 
 ```sh
 pi-roam plugin install git:github.com/Whbbit1999/pi-trajectory
 ```
 
-Or add that source on the Plugins page (**Add plugin**). An npm package (`@whbbit1999/pi-trajectory`) is prepared but not published yet.
+Or add `git:github.com/Whbbit1999/pi-trajectory` on the Plugins page (**Add plugin**). An npm package
+(`@whbbit1999/pi-trajectory`) is prepared but not published yet.
 
 ## Use it
 
@@ -49,3 +50,7 @@ npm run test:page
 
 `npm run test:page` runs the view in a page of a real browser: it needs Chrome or Chromium (`CHROMIUM_BIN` names one it
 doesn't find by itself).
+
+## License
+
+MIT
