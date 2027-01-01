@@ -3,6 +3,14 @@
 A trajectory view of a session's runs, modelled on DeepSeek Harness's Trajectory page: a timeline overview over a
 turn-aware ledger of system prompts, user inputs, model requests, tool calls and subcalls, with a record inspector.
 
+## Install
+
+```sh
+pi-roam plugin install npm:@whbbit1999/pi-trajectory
+```
+
+Or add `@whbbit1999/pi-trajectory` on the Plugins page (**Add plugin**).
+
 ## Use it
 
 Open a session, press **+** in its area and pick **Trajectory** (it opens beside the transcript). The pane shows one

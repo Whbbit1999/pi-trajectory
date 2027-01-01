@@ -1,5 +1,5 @@
 {
-	"name": "wangmou-trajectory",
+	"name": "@whbbit1999/pi-trajectory",
 	"version": "0.1.0",
 	"description": "A trajectory view of a session's runs: a timeline overview and a turn-aware ledger of system prompts, user inputs, model requests and tool calls, with a record inspector.",
 	"repository": "github:Whbbit1999/pi-trajectory",
@@ -8,6 +8,13 @@
 	],
 	"license": "MIT",
 	"type": "module",
+	"files": [
+		"*.ts",
+		"*.tsx",
+		"*.css",
+		"plugin.json",
+		"CHANGELOG.md"
+	],
 	"exports": {
 		"./contract": "./contract.ts",
 		"./contract.web": "./contract.web.ts"
