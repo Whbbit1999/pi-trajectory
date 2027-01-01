@@ -409,25 +409,33 @@ export function displayOf(ledger: Ledger, collapse: Collapse): DisplayItem[] {
 			continue;
 		}
 		const raw: DisplayItem[] = [];
-		let foldedCalls: number | null = null;
+		// Requests of this turn whose calls are folded: only requests that made calls fold. Every tool row of a folded
+		// request hides, also one whose result arrived after a later assistant response.
+		const foldedRequests = new Set(
+			turn.rows.flatMap((row) =>
+				row.kind === "assistant" && row.message.calls.length > 0 && collapse.calls.has(row.request)
+					? [row.request]
+					: [],
+			),
+		);
 		let foldedSubcalls: string | null = null;
 		for (const row of turn.rows) {
 			if (row.kind === "assistant") {
 				raw.push({ type: "row", row, turnStart: false, turnEnd: false });
-				foldedCalls = collapse.calls.has(row.request) && row.message.calls.length > 0 ? row.request : null;
-				if (foldedCalls !== null) raw.push({ type: "callsSummary", row, count: row.message.calls.length });
+				if (foldedRequests.has(row.request))
+					raw.push({ type: "callsSummary", row, count: row.message.calls.length });
 				foldedSubcalls = null;
 				continue;
 			}
 			if (row.kind === "tool") {
-				if (foldedCalls !== null && row.request === foldedCalls) continue;
+				if (foldedRequests.has(row.request)) continue;
 				raw.push({ type: "row", row, turnStart: false, turnEnd: false });
 				foldedSubcalls = collapse.subcalls.has(row.id) && row.subcalls.length > 0 ? row.id : null;
 				if (foldedSubcalls !== null) raw.push({ type: "subcallsSummary", row, count: row.subcalls.length });
 				continue;
 			}
 			if (row.kind === "subtool") {
-				if (foldedCalls !== null && row.request === foldedCalls) continue;
+				if (foldedRequests.has(row.request)) continue;
 				if (foldedSubcalls !== null && row.parent === foldedSubcalls) continue;
 				raw.push({ type: "row", row, turnStart: false, turnEnd: false });
 				continue;

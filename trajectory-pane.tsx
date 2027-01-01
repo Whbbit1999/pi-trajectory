@@ -272,6 +272,11 @@ function ConversationTrajectory({
 			>
 				<ConversationPicker onPick={onPick} session={session} value={conversation} />
 			</TrajectoryToolbar>
+			{action.error !== undefined && (
+				<div className={styles.errorBar}>
+					<ErrorLine text={action.error} />
+				</div>
+			)}
 			{items.length === 0 ? (
 				<p className={styles.note}>{t("noEntries")}</p>
 			) : (

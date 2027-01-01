@@ -3,7 +3,7 @@
 // rows outside the timeline's selection or the search dimmed.
 
 import { ErrorLine, useMessages } from "@earendil-works/pi-roam/v1/web";
-import type { KeyboardEvent } from "react";
+import { type KeyboardEvent, useEffect, useRef } from "react";
 import { messages } from "./messages.ts";
 import { type DisplayItem, inRange, itemSearch, kindLabel, type Row, type RowKind, rowText } from "./model.ts";
 import styles from "./trajectory.module.css";
@@ -43,6 +43,19 @@ export function TrajectoryTable({
 	onExpandSubcalls,
 }: TrajectoryTableProps) {
 	const { t } = useMessages(messages);
+	const paneRef = useRef<HTMLDivElement>(null);
+	// A row selected from the timeline (or a summary's expansion) scrolls into view when it is not already on screen.
+	useEffect(() => {
+		if (selectedId === null) return;
+		const pane = paneRef.current;
+		if (pane === null) return;
+		for (const row of pane.querySelectorAll<HTMLTableRowElement>("tr[data-row-id]")) {
+			if (row.dataset.rowId === selectedId) {
+				row.scrollIntoView({ block: "nearest" });
+				return;
+			}
+		}
+	}, [selectedId]);
 	const activate = (event: KeyboardEvent<HTMLTableRowElement>, action: () => void): void => {
 		if (event.key === "Enter" || event.key === " ") {
 			event.preventDefault();
@@ -50,7 +63,7 @@ export function TrajectoryTable({
 		}
 	};
 	return (
-		<div className={styles.tablePane}>
+		<div className={styles.tablePane} ref={paneRef}>
 			<table className={styles.table} aria-label={t("title")}>
 				<colgroup>
 					<col className={styles.eventColumn} />
@@ -192,6 +205,7 @@ export function TrajectoryTable({
 							<tr
 								key={row.id}
 								className={styles.row}
+								data-row-id={row.id}
 								data-kind={row.kind}
 								data-selected={selected || undefined}
 								data-error={row.error || undefined}

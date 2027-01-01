@@ -255,3 +255,140 @@ it("matches a search query against a row's kind, tool and preview", () => {
 	assert.equal(matchesQuery(ledger.rows[1]!, "bash"), true);
 	assert.equal(matchesQuery(ledger.rows[1]!, ""), true);
 });
+
+it("describes prompt changes, call-only responses, compactions and context entries", () => {
+	const steps: Step[] = [
+		{
+			entry: 1,
+			kind: "pi.system",
+			task: null,
+			head: null,
+			dataBytes: 0,
+			messages: [
+				{
+					role: "system",
+					at: 10,
+					sections: ["base"],
+					removed: [],
+					toolsAdded: ["bash"],
+					toolsRemoved: [],
+					contentChars: 0,
+					preview: "",
+				},
+			],
+		},
+		{
+			entry: 2,
+			kind: "pi.system",
+			task: null,
+			head: null,
+			dataBytes: 0,
+			messages: [
+				{
+					role: "system",
+					at: 20,
+					sections: ["skills"],
+					removed: ["old"],
+					toolsAdded: ["read", "grep"],
+					toolsRemoved: ["bash"],
+					contentChars: 0,
+					preview: "",
+				},
+			],
+		},
+		{
+			entry: 3,
+			kind: "pi.message",
+			task: null,
+			head: null,
+			dataBytes: 0,
+			messages: [
+				{
+					role: "assistant",
+					at: 30,
+					durationMs: 5,
+					provider: "test",
+					model: "test-model",
+					responseModel: null,
+					api: "test",
+					thinkingLevel: null,
+					stopReason: "toolUse",
+					errorMessage: null,
+					usage: { input: 10, output: 5, cacheRead: 0, cacheWrite: 0, reasoning: null, cost: 0.01 },
+					textChars: 0,
+					thinkingChars: 0,
+					preview: "",
+					thinking: "",
+					calls: [call],
+				},
+			],
+		},
+		{ entry: 4, kind: "pi.compaction", task: null, head: null, dataBytes: 0, messages: [] },
+		{ entry: 5, kind: "pi.custom", task: null, head: null, dataBytes: 0, messages: [] },
+		{
+			entry: 6,
+			kind: "pi.message",
+			task: null,
+			head: null,
+			dataBytes: 0,
+			messages: [{ role: "user", at: 40, chars: 0, images: 1, preview: "" }],
+		},
+	];
+	const ledger = ledgerOf(steps);
+	const [initial, changed, assistant, compacted, context, imageOnly] = ledger.rows;
+	assert.equal(rowText(initial!, t), "Initial System Prompt");
+	assert.equal(rowText(changed!, t), "Prompt changed: set skills; removed old; 2 tools added; 1 tool removed");
+	assert.equal(rowText(assistant!, t), 'bash{"command":"ls"}');
+	assert.equal(rowText(compacted!, t), "Context compacted");
+	assert.equal(rowText(context!, t), "pi.custom");
+	assert.equal(rowText(imageOnly!, t), "(image)");
+});
+
+it("folds a tool call's rows even when the result arrives after a later assistant response", () => {
+	const steps: Step[] = [
+		userStep(1, 10, "go"),
+		assistantStep(2, 20, 5, [call]),
+		assistantStep(3, 30, 5),
+		{
+			entry: 4,
+			kind: "pi.message",
+			task: null,
+			head: null,
+			dataBytes: 0,
+			messages: [
+				{
+					role: "toolResult",
+					at: 50,
+					durationMs: 10,
+					call: "c1",
+					tool: "bash",
+					isError: false,
+					chars: 2,
+					images: 0,
+					nested: [],
+					nestedComplete: true,
+					preview: "ok",
+				},
+			],
+		},
+	];
+	const ledger = ledgerOf(steps);
+	const items = displayOf(ledger, { turns: new Set(), calls: new Set([1]), subcalls: new Set() });
+	assert.deepEqual(
+		items.map((item) => item.type),
+		["row", "row", "callsSummary", "row"],
+		"the tool row hides even after the second assistant row",
+	);
+	assert.equal(
+		visibleRows(items).some((row) => row.kind === "tool"),
+		false,
+	);
+});
+
+it("has no recorded-time timeline without timed rows, and leaves untimed rows out of a range", () => {
+	const ledger = ledgerOf([{ entry: 1, kind: "pi.custom", task: null, head: null, dataBytes: 0, messages: [] }]);
+	const items = displayOf(ledger, { turns: new Set(), calls: new Set(), subcalls: new Set() });
+	assert.notEqual(timelineOf(items, false), null);
+	assert.equal(timelineOf(items, true), null);
+	assert.equal(inRange(ledger.rows[0]!, { start: 0, end: 100 }), false);
+});

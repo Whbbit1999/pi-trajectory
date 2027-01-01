@@ -1,11 +1,15 @@
 // The trajectory view in a page of a real browser (`componentPage`): the timeline overview and the ledger draw a
-// conversation's steps; a row opens to its inspector; folding calls and searching dim what does not match.
+// conversation's steps; folding calls summarizes them; search dims what does not match; the record inspector reads an
+// entry's result, schema and timing.
 
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { componentPage } from "@earendil-works/pi-roam/v1/testing/component";
+import type { Debug } from "../loads.ts";
 import { displayOf, ledgerOf, timelineOf } from "../model.ts";
-import type { Step } from "../own.ts";
+import type { Step, ToolCatalog } from "../own.ts";
+import { RecordDetails } from "../trajectory-details.tsx";
 import { TrajectoryTable } from "../trajectory-table.tsx";
 import { TrajectoryTimeline } from "../trajectory-timeline.tsx";
 
@@ -73,14 +77,14 @@ const STEPS: Step[] = [
 ];
 
 /** The timeline over the ledger for `items`. */
-function View({ items }: { readonly items: ReturnType<typeof displayOf> }) {
+function View({ items, query = "" }: { readonly items: ReturnType<typeof displayOf>; readonly query?: string }) {
 	return (
 		<>
 			<TrajectoryTimeline
 				onSelect={() => {}}
 				onSelection={() => {}}
 				onView={() => {}}
-				query=""
+				query={query}
 				selectedId={null}
 				selection={null}
 				timeline={timelineOf(items, false)}
@@ -96,7 +100,7 @@ function View({ items }: { readonly items: ReturnType<typeof displayOf> }) {
 				onExpandTurn={() => {}}
 				onLoadEarlier={() => {}}
 				onSelect={() => {}}
-				query=""
+				query={query}
 				range={null}
 				selectedId={null}
 			/>
@@ -121,4 +125,62 @@ it("folds calls into a summary row", async () => {
 	await page.screen.findByText(/1 tool call/);
 	assert.equal(document.querySelectorAll("[data-kind='tool']").length, 0, "no tool row while calls fold");
 	assert.equal(page.screen.queryByText("SUBTOOL"), null, "no subcall row while calls fold");
+});
+
+it("dims rows that do not match the search", async () => {
+	const page = await componentPage({ as: "participant" });
+	const items = displayOf(ledgerOf(STEPS), { turns: new Set(), calls: new Set(), subcalls: new Set() });
+	page.render(<View items={items} query="zzz" />);
+	await page.screen.findByText("list files");
+	const rows = [...document.querySelectorAll<HTMLTableRowElement>("tr[data-kind]")];
+	assert.ok(rows.length > 0);
+	assert.ok(
+		rows.every((row) => row.getAttribute("data-dim") === "true"),
+		"every row dims when nothing matches",
+	);
+});
+
+it("opens the record inspector with result, schema and timing tabs", async () => {
+	const page = await componentPage({ as: "participant" });
+	const row = ledgerOf(STEPS).rows.find((each) => each.kind === "tool");
+	assert.ok(row !== undefined);
+	const raw = {
+		id: 3,
+		kind: "pi.message",
+		model: [
+			{
+				role: "toolResult",
+				toolCallId: "c1",
+				toolName: "bash",
+				content: [{ type: "text", text: "README.md src docs" }],
+			},
+		],
+	};
+	const debug = { entry: async () => raw } as unknown as Debug;
+	const catalog: ToolCatalog = {
+		tools: [
+			{
+				name: "bash",
+				description: "Run a shell command",
+				parameters: { type: "object", properties: { command: { type: "string" } } },
+			},
+		],
+	};
+	page.render(
+		<RecordDetails
+			catalog={catalog}
+			catalogError={undefined}
+			conversation={"1" as ConversationKey}
+			debug={debug}
+			onClose={() => {}}
+			row={row}
+		/>,
+	);
+	await page.screen.findByText("Arguments");
+	await page.user.click(await page.screen.findByRole("tab", { name: "Result" }));
+	await page.screen.findByText("README.md src docs");
+	await page.user.click(await page.screen.findByRole("tab", { name: "Schema" }));
+	await page.screen.findByText("Run a shell command");
+	await page.user.click(await page.screen.findByRole("tab", { name: "Timing" }));
+	await page.screen.findByText("40 ms");
 });

@@ -97,15 +97,23 @@ function TimelinePlot({
 		return vStart + Math.max(0, Math.min(1, ratio)) * vSpan;
 	};
 
+	// Zero-length spans (a user input, a prompt change: one moment, no duration) get a small hit area either side so
+	// they can be hovered and clicked in the recorded-time projection.
 	const spansUnder = (value: number, lane: number): TimelineSpan | null => {
+		const tolerance = vSpan / 120;
 		let fallback: TimelineSpan | null = null;
+		let nearest: { span: TimelineSpan; distance: number } | null = null;
 		for (const span of visibleSpans) {
+			const zero = span.start === span.end;
+			const distance = zero ? Math.abs(value - span.start) : 0;
 			if (span.start <= value && value <= span.end) {
 				if (span.lane === lane) return span;
 				fallback ??= span;
+			} else if (zero && distance <= tolerance * 2 && (nearest === null || distance < nearest.distance)) {
+				nearest = { span, distance };
 			}
 		}
-		return fallback;
+		return fallback ?? nearest?.span ?? null;
 	};
 
 	const laneAt = (clientY: number): number => {

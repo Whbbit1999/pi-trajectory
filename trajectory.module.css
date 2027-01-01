@@ -88,6 +88,12 @@
 	background: var(--traj-bg);
 }
 
+.errorBar {
+	flex: none;
+	padding: 4px 8px;
+	border-bottom: 1px solid var(--traj-border);
+}
+
 .toolbarActions {
 	display: flex;
 	flex: 0 1 auto;

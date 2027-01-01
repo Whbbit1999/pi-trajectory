@@ -3,8 +3,15 @@
 	"version": "0.1.0",
 	"description": "A trajectory view of a session's runs: a timeline overview and a turn-aware ledger of system prompts, user inputs, model requests and tool calls, with a record inspector.",
 	"repository": "github:Whbbit1999/pi-trajectory",
+	"homepage": "https://github.com/Whbbit1999/pi-trajectory#readme",
+	"bugs": "https://github.com/Whbbit1999/pi-trajectory/issues",
+	"author": "Whbbit1999",
 	"keywords": [
-		"pi-roam-plugin"
+		"pi-roam-plugin",
+		"pi-roam",
+		"trajectory",
+		"trace",
+		"debugging"
 	],
 	"license": "MIT",
 	"type": "module",
