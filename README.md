@@ -5,11 +5,13 @@ turn-aware ledger of system prompts, user inputs, model requests, tool calls and
 
 ## Install
 
+From GitHub (the repository is private, so the machine needs access to it):
+
 ```sh
-pi-roam plugin install npm:@whbbit1999/pi-trajectory
+pi-roam plugin install git:github.com/Whbbit1999/pi-trajectory
 ```
 
-Or add `@whbbit1999/pi-trajectory` on the Plugins page (**Add plugin**).
+Or add that source on the Plugins page (**Add plugin**). An npm package (`@whbbit1999/pi-trajectory`) is prepared but not published yet.
 
 ## Use it
 
