@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "wangmou.trajectory",
+	"version": "0.1.0",
+	"title": "Trajectory",
+	"description": "A trajectory view of a session's runs: a timeline overview and a turn-aware ledger of system prompts, user inputs, model requests and tool calls, with a record inspector.",
+	"icon": "steps"
+}
