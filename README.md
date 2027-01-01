@@ -53,4 +53,4 @@ doesn't find by itself).
 
 ## License
 
-MIT
+[MIT](LICENSE) © Whbbit1999
